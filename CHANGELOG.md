@@ -1,3 +1,8 @@
+## Unreleased
+
+- Keep a comma inside a cookie value. A comma still separates two cookies when the next one is `name=value`, and it still separates `Path=/, next=cookie`. (#28)
+
+
 ## 1.1.6 (2026-04-20)
 
 - Use `autoload` to avoid "circular require" warnings between `http/cookie` and `http/cookie_jar`. (#65)

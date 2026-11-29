@@ -18,6 +18,34 @@ class TestHTTPCookie < Test::Unit::TestCase
     @expires = Time.parse(httpdate)
   end
 
+  def test_parse_comma_inside_cookie_value
+    url = URI.parse('https://example.com/')
+    set_cookie = 'token=2e732538-f38e-ae67-8217-5330686854ee,35cfb541def868b6778c0dc45e368322,hWiqTu7qtWt6wBbcUzWqK018Zb1iA5CeHPafl+7nFyAlE3XzPFCFsav2QrmFcSTLlnYNFvlS/7PCsJf9u+ychIZQFY4JGZb4dSoEIgaLtNKWEcD+/hHrAnUEaAtOg7ChfTbN42PS3wPhxOtAI5RcLw==; expires=Thu, 21-Jan-2021 05:20:32 GMT; path=/; secure; HttpOnly'
+
+    cookie, *rest = HTTP::Cookie.parse(set_cookie, url)
+
+    assert_equal [], rest
+    assert_equal 'token', cookie.name
+    assert_equal '2e732538-f38e-ae67-8217-5330686854ee,35cfb541def868b6778c0dc45e368322,hWiqTu7qtWt6wBbcUzWqK018Zb1iA5CeHPafl+7nFyAlE3XzPFCFsav2QrmFcSTLlnYNFvlS/7PCsJf9u+ychIZQFY4JGZb4dSoEIgaLtNKWEcD+/hHrAnUEaAtOg7ChfTbN42PS3wPhxOtAI5RcLw==', cookie.value
+    assert_equal '/', cookie.path
+    assert_equal true, cookie.secure
+    assert_equal true, cookie.httponly?
+    assert_equal Time.utc(2021, 1, 21, 5, 20, 32), cookie.expires
+
+    pair, *rest = HTTP::Cookie.parse('a=b, c=d', url)
+    other = rest.first
+    assert_equal 'a', pair.name
+    assert_equal 'b', pair.value
+    assert_equal 'c', other.name
+    assert_equal 'd', other.value
+
+    padded, *rest = HTTP::Cookie.parse('token=abc,AAAA==; path=/account', url)
+    assert_equal [], rest
+    assert_equal 'token', padded.name
+    assert_equal 'abc,AAAA==', padded.value
+    assert_equal '/account', padded.path
+  end
+
   def test_parse_dates
     url = URI.parse('http://localhost/')
 
