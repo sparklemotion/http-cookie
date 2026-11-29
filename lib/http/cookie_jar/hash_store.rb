@@ -50,6 +50,18 @@ class HTTP::CookieJar
       @jar = Marshal.load(Marshal.dump(other.instance_variable_get(:@jar)))
     end
 
+    # MonitorMixin keeps a Monitor, which Ruby refuses to dump.  The
+    # cookie table itself is marshalable, and a loaded store builds a
+    # new monitor.
+    def marshal_dump
+      [@jar, @gc_index, @gc_threshold, @logger]
+    end
+
+    def marshal_load(data)
+      initialize
+      @jar, @gc_index, @gc_threshold, @logger = data
+    end
+
     def add(cookie)
       path_cookies = ((@jar[cookie.domain] ||= {})[cookie.path] ||= {})
       path_cookies[cookie.name] = cookie

@@ -1,3 +1,8 @@
+## Unreleased
+
+- `HTTP::CookieJar` with the hash store can be marshaled. The store keeps its cookies and builds a new monitor on load. (#31)
+
+
 ## 1.1.6 (2026-04-20)
 
 - Use `autoload` to avoid "circular require" warnings between `http/cookie` and `http/cookie_jar`. (#65)

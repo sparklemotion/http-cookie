@@ -883,6 +883,23 @@ module TestHTTPCookieJar
       jar = HTTP::CookieJar.new(:store => HTTP::CookieJar::HashStore)
     end
 
+    def test_marshal
+      empty = Marshal.load(Marshal.dump(HTTP::CookieJar.new))
+      assert_instance_of HTTP::CookieJar::HashStore, empty.store
+      assert_equal true, empty.empty?
+
+      url = URI('http://example.com/account')
+      @jar.parse('z=long; Path=/account', url)
+      @jar.parse('a=new; Path=/', url)
+      restored = Marshal.load(Marshal.dump(@jar))
+
+      assert_equal @jar.cookies(url).map { |cookie| [cookie.name, cookie.value] }.sort,
+        restored.cookies(url).map { |cookie| [cookie.name, cookie.value] }.sort
+
+      restored.parse('b=old; Path=/', url)
+      assert_equal %w[a b z], restored.cookies(url).map(&:name).sort
+    end
+
     def test_clone
       jar = @jar.clone
       assert_not_send [
