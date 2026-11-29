@@ -539,7 +539,7 @@ module TestHTTPCookieJar
 
       assert_equal 4, @jar.to_a.size
 
-      com_nid, com_pref = @jar.cookies('http://www.google.com/')
+      com_pref, com_nid = @jar.cookies('http://www.google.com/')
 
       assert_equal 'NID', com_nid.name
       assert_equal 'Sun, 23 Sep 2063 08:20:15 GMT', com_nid.expires.httpdate
@@ -549,7 +549,7 @@ module TestHTTPCookieJar
       assert_equal 'Tue, 24 Mar 2065 08:20:15 GMT', com_pref.expires.httpdate
       assert_equal 'google.com', com_pref.domain_name.hostname
 
-      cojp_nid, cojp_pref = @jar.cookies('http://www.google.co.jp/')
+      cojp_pref, cojp_nid = @jar.cookies('http://www.google.co.jp/')
 
       assert_equal 'NID', cojp_nid.name
       assert_equal 'Sun, 23 Sep 2063 08:20:16 GMT', cojp_nid.expires.httpdate
@@ -848,8 +848,8 @@ module TestHTTPCookieJar
         @jar2 << c
       }
 
-      assert_equal %w[Foo1 Foo2], @jar.cookies.map(&:name)
-      assert_equal %w[Foo1 Foo2], @jar2.cookies(uri).map(&:name)
+      assert_equal %w[Foo2 Foo1], @jar.cookies.map(&:name)
+      assert_equal %w[Foo2 Foo1], @jar2.cookies(uri).map(&:name)
 
       sleep_until time + 1
 
