@@ -13,8 +13,11 @@ class HTTP::Cookie::Scanner < StringScanner
 
   RE_BAD_CHAR = /([\x00-\x20\x7F",;\\])/
 
-  # A pattern that matches the comma in a (typically date) value.
-  RE_COOKIE_COMMA = /,(?=#{RE_WSP}?#{RE_NAME}=)/
+  # RFC 6265 cookie-name.  A comma separates another cookie only when
+  # the following name is one of these characters and its "=" is not
+  # base64 padding.  A "/" or a second "=" keeps the comma in the value.
+  RE_COOKIE_NAME = /[!#$%&'*+\-.0-9A-Z^_`a-z|~]+/
+  RE_COOKIE_COMMA = /,(?=#{RE_WSP}?#{RE_COOKIE_NAME}=(?!=))/
 
   def initialize(string, logger = nil)
     @logger = logger
