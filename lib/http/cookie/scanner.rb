@@ -52,6 +52,9 @@ class HTTP::Cookie::Scanner < StringScanner
   end
 
   def scan_value(comma_as_separator = false)
+    # RFC 6265 5.2 step 4: leading WSP is not part of the value.
+    # Spaces inside a quoted value are kept.
+    skip(RE_WSP)
     (+'').tap { |s|
       case
       when scan(/[^,;"]+/)

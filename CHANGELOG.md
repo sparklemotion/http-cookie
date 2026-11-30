@@ -1,3 +1,9 @@
+## Unreleased
+
+- Sort cookies sent in the Cookie header by path length, then creation time, as RFC 6265 section 5.4 specifies. (#124)
+- Strip leading whitespace from cookie and attribute values. (#124)
+
+
 ## 1.1.6 (2026-04-20)
 
 - Use `autoload` to avoid "circular require" warnings between `http/cookie` and `http/cookie_jar`. (#65)

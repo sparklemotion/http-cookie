@@ -716,6 +716,49 @@ class TestHTTPCookie < Test::Unit::TestCase
       })
   end
 
+  def test_compare_orders_by_path_and_creation_not_name
+    time = Time.utc(2025, 1, 1)
+    cookies = [
+      HTTP::Cookie.new(cookie_values(:name => 'a', :value => 'new', :path => '/', :created_at => time + 2)),
+      HTTP::Cookie.new(cookie_values(:name => 'b', :value => 'old', :path => '/', :created_at => time)),
+      HTTP::Cookie.new(cookie_values(:name => 'z', :value => 'long', :path => '/account', :created_at => time + 1)),
+    ]
+
+    assert_equal %w[z b a], cookies.sort.map { |cookie| cookie.name }
+  end
+
+  def test_cookie_header_orders_by_path_length_then_creation_time
+    origin = URI('https://example.test/account')
+    jar = HTTP::CookieJar.new
+    [
+      ['b=old; Path=/', 0],
+      ['z=long; Path=/account', 1],
+      ['a=new; Path=/', 2],
+    ].each do |set_cookie, second|
+      jar.parse(set_cookie, origin, :created_at => Time.utc(2025, 1, 1, 0, 0, second))
+    end
+
+    assert_equal 'z=long; b=old; a=new', HTTP::Cookie.cookie_value(jar.cookies(origin))
+  end
+
+  def test_parse_strips_leading_whitespace_from_values
+    url = URI.parse('https://example.test/account')
+
+    cookie = HTTP::Cookie.parse('foo=  bar', url).first
+    assert_equal 'bar', cookie.value
+    assert_equal 'foo=bar', cookie.cookie_value
+
+    cookie = HTTP::Cookie.parse('foo="bar  baz"', url).first
+    assert_equal 'bar  baz', cookie.value
+
+    cookie = HTTP::Cookie.parse('foo=bar; Path=    /qux', url).first
+    assert_equal '/qux', cookie.path
+
+    cookie = HTTP::Cookie.parse("foo=bar;\tdomain=\t.example.test", url).first
+    assert_equal 'example.test', cookie.domain
+    assert_equal true, cookie.for_domain?
+  end
+
   def test_expiration
     expires = Time.now + 86400
     cookie = HTTP::Cookie.new(cookie_values(expires: expires))

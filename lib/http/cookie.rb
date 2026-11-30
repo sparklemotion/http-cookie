@@ -643,14 +643,13 @@ class HTTP::Cookie
     }.join(', ') << ' origin=%s>' % [@origin ? @origin.to_s : 'nil']
   end
 
-  # Compares the cookie with another.  When there are many cookies with
-  # the same name for a URL, the value of the smallest must be used.
+  # Compares the cookie with another.  RFC 6265 section 5.4 lists a
+  # longer path first, then an earlier creation time.  Name and value
+  # only break a tie.
   def <=> other
-    # RFC 6265 5.4
-    # Precedence: 1. longer path  2. older creation
-    (@name <=> other.name).nonzero? ||
-      (other.path.length <=> @path.length).nonzero? ||
+    (other.path.length <=> @path.length).nonzero? ||
       (@created_at <=> other.created_at).nonzero? ||
+      (@name <=> other.name).nonzero? ||
       @value <=> other.value
   end
   include Comparable
