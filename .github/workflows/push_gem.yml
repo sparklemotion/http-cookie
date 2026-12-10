@@ -34,7 +34,10 @@ jobs:
         uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # zizmor: ignore[cache-poisoning] -- GitHub Actions caches are ref-isolated; a PR/fork cache cannot be restored by this tag-push release build # v1.345.0
         with:
           ruby-version: ruby
-          bundler-cache: true
+          bundler-cache: false
+
+      - name: Install dependencies
+        run: bundle install
 
       - name: Publish to RubyGems
         uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e  # v1.5.0
